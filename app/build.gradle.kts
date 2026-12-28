@@ -1,0 +1,15 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+android {
+    namespace = "ma.taximaroc.game"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "ma.taximaroc.game"
+        minSdk = 23
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+}
