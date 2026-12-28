@@ -75,6 +75,43 @@ for(let x=-5;x<=5;x++)for(let z=-5;z<=5;z++)for(const side of [-1,1]){
 const tower=box(8,32,8,mat(0xb9784e),-55,16,-62);box(8.5,1,8.5,mat(0x9b5d3d),-55,32,-62);
 for(let y=5;y<29;y+=5)box(8.1,.35,8.1,mat(0x8f5238),-55,y,-62);
 const wall=box(36,5,2,mat(0xc89b6b),-53,2.5,-78);box(2,5,28,mat(0xc89b6b),-70,2.5,-65);
+// Moroccan city details: balconies, rooftop water tanks, satellite dishes, palms and medians
+const balconyMat=mat(0x6b6255),terraceMat=mat(0xb9a58a),tankMat=mat(0x557b89);
+for(let bx=-5;bx<=5;bx++)for(let bz=-5;bz<=5;bz++)for(const side of [-1,1]){
+ const x=bx*42+side*(15+Math.random()*5),z=bz*42+(Math.random()-.5)*18;
+ if(Math.random()<.4)continue;
+ const w=5+Math.random()*5,d=5+Math.random()*6,h=10+Math.random()*16;
+ // small balconies on street-facing façade
+ for(let y=3.8;y<h-2;y+=4.2){
+  box(1.7,.12,.72,terraceMat,x,y,z+d/2+.35);
+  box(1.7,.62,.08,balconyMat,x,y+.35,z+d/2+.68);
+  for(let q=-.65;q<=.65;q+=.65)box(.06,.55,.08,balconyMat,x+q,y+.35,z+d/2+.68);
+ }
+ if(Math.random()<.55){
+  const tank=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,1.5,12),tankMat);tank.position.set(x,h+.9,z);scene.add(tank);
+ }
+ if(Math.random()<.45){
+  const dish=new THREE.Mesh(new THREE.SphereGeometry(.55,10,7,0,Math.PI*2,0,Math.PI/2),mat(0x9ca6a8));dish.position.set(x+1,h+.5,z+1);dish.rotation.x=Math.PI;scene.add(dish);
+ }
+}
+// palm trees with recognizable trunks and fronds
+const palmTrunk=mat(0x8a6846),palmLeaf=mat(0x28734a);
+for(let i=0;i<34;i++){
+ const x=(Math.random()-.5)*360,z=(Math.random()-.5)*360;
+ if(Math.abs(x%42)<13||Math.abs(z%42)<13)continue;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,5,8),palmTrunk);trunk.position.set(x,2.5,z);scene.add(trunk);
+ for(let a=0;a<8;a++){const fr=new THREE.Mesh(new THREE.ConeGeometry(.22,3.8,5),palmLeaf);fr.position.set(x+Math.cos(a*Math.PI/4)*1.25,5.1,z+Math.sin(a*Math.PI/4)*1.25);fr.rotation.z=-Math.cos(a*Math.PI/4)*.75;fr.rotation.x=Math.sin(a*Math.PI/4)*.75;scene.add(fr)}
+}
+// traffic signals at principal intersections
+const signalPole=mat(0x27343a),signalRed=new THREE.MeshStandardMaterial({color:0xff2525,emissive:0x9b0000}),signalGreen=new THREE.MeshStandardMaterial({color:0x25dd78,emissive:0x087a35});
+for(const p of [-126,-42,42,126])for(const side of [-1,1]){
+ box(.16,4,.16,signalPole,p+side*11,2,11);
+ box(.7,1.8,.45,dark,p+side*11,4.2,11);
+ const redLamp=new THREE.Mesh(new THREE.SphereGeometry(.19,8,8),signalRed);redLamp.position.set(p+side*11,4.65,10.74);scene.add(redLamp);
+ const greenLamp=new THREE.Mesh(new THREE.SphereGeometry(.19,8,8),signalGreen);greenLamp.position.set(p+side*11,3.75,10.74);scene.add(greenLamp);
+}
+// zebra crossings and curb stones
+for(const p of [-126,-42,42,126])for(let n=-5;n<=5;n++)box(1.15,.035,5.5,lineMat,p+n*1.8,.09,14);
 // trees
 for(let i=0;i<95;i++){let x=(Math.random()-.5)*420,z=(Math.random()-.5)*420;if(Math.abs(x%42)<12||Math.abs(z%42)<12)continue;box(.55,3,.55,mat(0x765039),x,1.5,z);let crown=new THREE.Mesh(new THREE.SphereGeometry(2.1,7,6),mat(0x39754b));crown.position.set(x,4,z);scene.add(crown)}
 // Moroccan streets: lamps, palms, shop fronts and road furniture
@@ -142,6 +179,8 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(2,.18,8,24),mat(0xffd34e));rin
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,4,8),new THREE.MeshBasicMaterial({color:0xffd34e,transparent:true,opacity:.65}));beam.position.y=2;marker.add(beam);
 const taxiLight=new THREE.PointLight(0xffd36a,0,22);car.add(taxiLight);taxiLight.position.set(0,2.4,0);
 let speed=0,steer=0,angle=0,gas=false,brake=false,left=false,right=false,camMode=0;
+let hornUntil=0;
+
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,2200)}
 function setMission(){if(phase===0){pickup={x:Math.round((Math.random()-.5)*160/6)*6,z:Math.round((Math.random()-.5)*160/6)*6};drop={x:Math.round((Math.random()-.5)*180/6)*6,z:Math.round((Math.random()-.5)*180/6)*6};customer.position.set(pickup.x,0,pickup.z);customer.visible=true;marker.position.set(pickup.x,0,pickup.z);document.getElementById('missionTitle').textContent='📍 طلب زبون جديد';document.getElementById('missionText').textContent='سير للنقطة الصفراء وجيب الزبون.'}else{customer.visible=false;marker.position.set(drop.x,0,drop.z);document.getElementById('missionTitle').textContent='🚕 الزبون معاك';document.getElementById('missionText').textContent='وصل الزبون للوجهة المحددة.'}}
@@ -151,7 +190,7 @@ function bind(id,down,up){const e=document.getElementById(id);e.addEventListener
 bind('gas',()=>gas=true,()=>gas=false);bind('brake',()=>brake=true,()=>brake=false);bind('left',()=>left=true,()=>left=false);bind('right',()=>right=true,()=>right=false);
 document.getElementById('cam').onclick=()=>{camMode=(camMode+1)%2;toast(camMode?'كاميرا قريبة':'كاميرا خارجية')};
 document.getElementById('weather').onclick=()=>{night=!night;scene.background.set(night?0x101b35:0x9bc6dc);scene.fog.color.set(night?0x101b35:0x9bc6dc);sun.intensity=night?.35:2.2;taxiLight.intensity=night?2.4:0;toast(night?'وضع الليل 🌙':'وضع النهار ☀️')};
-document.getElementById('horn').onclick=()=>toast('بيب بيب! 📢');
+document.getElementById('horn').onclick=()=>{hornUntil=performance.now()+500;toast('بيب بيب! 📢')};
 const map=document.getElementById('map'),ctx=map.getContext('2d');
 function drawMap(){ctx.fillStyle='#14242b';ctx.fillRect(0,0,180,180);ctx.strokeStyle='#66716b';ctx.lineWidth=5;for(let i=0;i<180;i+=28){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,180);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(180,i);ctx.stroke()}const px=90+car.position.x*.42,pz=90+car.position.z*.42;ctx.fillStyle='#e4433c';ctx.beginPath();ctx.arc(px,pz,5,0,7);ctx.fill();ctx.fillStyle='#ffd34e';ctx.beginPath();ctx.arc(90+(phase===0?pickup.x:drop.x)*.42,90+(phase===0?pickup.z:drop.z)*.42,5,0,7);ctx.fill()}
 function update(dt){if(!started)return;
