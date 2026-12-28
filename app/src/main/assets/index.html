@@ -77,13 +77,62 @@ for(let y=5;y<29;y+=5)box(8.1,.35,8.1,mat(0x8f5238),-55,y,-62);
 const wall=box(36,5,2,mat(0xc89b6b),-53,2.5,-78);box(2,5,28,mat(0xc89b6b),-70,2.5,-65);
 // trees
 for(let i=0;i<95;i++){let x=(Math.random()-.5)*420,z=(Math.random()-.5)*420;if(Math.abs(x%42)<12||Math.abs(z%42)<12)continue;box(.55,3,.55,mat(0x765039),x,1.5,z);let crown=new THREE.Mesh(new THREE.SphereGeometry(2.1,7,6),mat(0x39754b));crown.position.set(x,4,z);scene.add(crown)}
+// Moroccan streets: lamps, palms, shop fronts and road furniture
+const lampMat=mat(0x26333a),glowMat=new THREE.MeshStandardMaterial({color:0xffe7ad,emissive:0xffc65c,emissiveIntensity:.7});
+for(let x=-5;x<=5;x++)for(let z=-5;z<=5;z++)for(const side of [-1,1]){
+ const lx=x*42+side*11.8,lz=z*42+18;
+ box(.22,5,.22,lampMat,lx,2.5,lz);box(1.2,.16,.22,lampMat,lx+side*.45,4.95,lz);
+ const bulb=box(.42,.12,.32,glowMat,lx+side*.9,4.82,lz);
+ if((x+z)%3===0){const pl=new THREE.PointLight(0xffd58a,.45,13);pl.position.set(lx+side*.9,4.6,lz);scene.add(pl)}
+}
+// Shop awnings and Moroccan-style façades
+for(let i=-4;i<=4;i++)for(const side of [-1,1]){
+ const sx=i*42+side*17,sz=-16;
+ box(5,.18,.65,mat(i%2?0xc64a35:0x1d6d68),sx,3.2,sz);
+ box(4.4,2.2,.12,mat(0x76513c),sx,1.45,sz+.32);
+ box(3.9,1.45,.1,glass,sx,1.45,sz+.24);
+}
+// Road signs and crosswalks at main intersections
+for(const p of [-84,0,84]){
+ for(let n=-1;n<=1;n++){box(1.2,.04,7,white,p+n*2,.07,12);box(1.2,.04,7,white,p+n*2,.07,-12)}
+ const pole=box(.13,3,.13,lampMat,p+13,1.5,13);
+ box(1.8,.9,.12,mat(0x16724e),p+13,3.25,13);
+}
 // taxi
 const car=new THREE.Group();scene.add(car);
-box(2.25,.65,4.4,red,0,.85,0,car);box(1.95,.9,2.35,red,0,1.55,-.25,car);box(1.8,.62,1.75,glass,0,1.65,-.25,car);
-box(.9,.18,.55,white,0,2.08,-.2,car); // roof sign
-for(const x of [-1.12,1.12])for(const z of [-1.4,1.45]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,16),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);car.add(wheel)}
-for(const x of [-.72,.72]){box(.42,.22,.08,mat(0xfff0c2),x,1,-2.22,car);box(.42,.22,.08,mat(0xb51f1f),x,1,2.22,car)}
+// Logan-like four-door taxi body with bumpers, grille, mirrors and glazing
+box(2.18,.62,4.35,red,0,.82,0,car);
+box(1.92,.78,2.38,red,0,1.48,-.28,car);
+box(1.78,.58,1.82,glass,0,1.57,-.28,car);
+box(1.78,.12,1.9,red,0,1.91,-.28,car);
+for(const x of [-.98,.98]){
+ box(.08,.72,.9,dark,x,1.48,-.25,car);
+ box(.06,.68,.9,dark,x,1.48,.85,car);
+ box(.16,.18,.22,red,x*1.12,1.42,-1.02,car);
+ box(.2,.22,.38,red,x*1.12,1.42,.25,car);
+}
+box(.9,.18,.55,white,0,2.02,-.22,car);
+box(1.85,.16,.18,dark,0,.62,-2.18,car);
+box(1.85,.16,.18,dark,0,.62,2.18,car);
+box(1.15,.22,.08,dark,0,.91,-2.21,car);
+box(.58,.2,.08,white,0,.98,-2.27,car);
+for(const x of [-.72,.72]){box(.48,.23,.08,mat(0xfff1c8),x,1.02,-2.2,car);box(.48,.22,.08,mat(0xb51f1f),x,1.02,2.2,car)}
+for(const x of [-1.12,1.12])for(const z of [-1.38,1.38]){
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.27,20),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.43,z);car.add(wheel);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.285,16),mat(0x9ca5a8,.35));hub.rotation.z=Math.PI/2;hub.position.set(x*1.005,.43,z);car.add(hub);
+}
 car.position.set(0,0,0);
+// Moving city traffic: buses, taxis and private cars on the avenue
+const traffic=[];
+const trafficMats=[mat(0xe8e8e2),mat(0x2467a5),mat(0xb92d29),mat(0xd4a72c),mat(0x333b43)];
+for(let i=0;i<18;i++){
+ const g=new THREE.Group(),m=trafficMats[i%trafficMats.length];
+ box(1.8,.58,3.7,m,0,.72,0,g);box(1.55,.68,1.7,glass,0,1.28,-.15,g);
+ for(const xx of [-.94,.94])for(const zz of [-1.15,1.15]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.18,12),dark);wh.rotation.z=Math.PI/2;wh.position.set(xx,.35,zz);g.add(wh)}
+ const lane=(i%2?1:-1)*(5.5+Math.random()*1.2);
+ g.position.set(lane,0,(Math.random()-.5)*430);g.rotation.y=i%2?Math.PI:0;scene.add(g);
+ traffic.push({g,lane,speed:5+Math.random()*8,offset:i%2?1:-1});
+}
 const passengerMat=mat(0x236f9b),skin=mat(0xc98e68);
 function person(x,z){const g=new THREE.Group();box(.65,1,.45,passengerMat,0,1,0,g);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),skin);head.position.y=1.72;g.add(head);g.position.set(x,0,z);scene.add(g);return g}
 let customer=person(18,28);customer.visible=false;
@@ -105,12 +154,14 @@ document.getElementById('weather').onclick=()=>{night=!night;scene.background.se
 document.getElementById('horn').onclick=()=>toast('بيب بيب! 📢');
 const map=document.getElementById('map'),ctx=map.getContext('2d');
 function drawMap(){ctx.fillStyle='#14242b';ctx.fillRect(0,0,180,180);ctx.strokeStyle='#66716b';ctx.lineWidth=5;for(let i=0;i<180;i+=28){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,180);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(180,i);ctx.stroke()}const px=90+car.position.x*.42,pz=90+car.position.z*.42;ctx.fillStyle='#e4433c';ctx.beginPath();ctx.arc(px,pz,5,0,7);ctx.fill();ctx.fillStyle='#ffd34e';ctx.beginPath();ctx.arc(90+(phase===0?pickup.x:drop.x)*.42,90+(phase===0?pickup.z:drop.z)*.42,5,0,7);ctx.fill()}
-function update(dt){if(!started)return;const accel=gas?19:0,drag=brake?36:4;speed+=(accel-Math.sign(speed)*drag)*dt;speed=clamp(speed,-7,35);if(Math.abs(speed)<.15)speed=0;const turn=(left?1:0)-(right?1:0);angle+=turn*dt*(.8+Math.abs(speed)*.035)*Math.sign(speed||1);car.rotation.y=angle;car.position.x+=Math.sin(angle)*speed*dt;car.position.z+=Math.cos(angle)*speed*dt;
+function update(dt){if(!started)return;
+ for(const t of traffic){t.g.position.z+=t.speed*dt*t.offset;if(t.g.position.z>230)t.g.position.z=-230;if(t.g.position.z< -230)t.g.position.z=230;}
+ const accel=gas?25:0,drag=brake?42:5;speed+=(accel-Math.sign(speed)*drag)*dt;speed=clamp(speed,-7,35);if(Math.abs(speed)<.15)speed=0;const turn=(left?1:0)-(right?1:0);angle+=turn*dt*(.8+Math.abs(speed)*.035)*Math.sign(speed||1);car.rotation.y=angle;car.position.x+=Math.sin(angle)*speed*dt;car.position.z+=Math.cos(angle)*speed*dt;
  // simple boundary / building-safe driving area
  car.position.x=clamp(car.position.x,-245,245);car.position.z=clamp(car.position.z,-245,245);
  const target=phase===0?pickup:drop;marker.rotation.y+=dt*1.2;const dist=Math.hypot(car.position.x-target.x,car.position.z-target.z);
  if(dist<5){if(phase===0){phase=1;toast('الزبون ركب! دابا وصلو للوجهة.')}else{phase=0;money+=45+Math.floor(Math.random()*36);document.getElementById('money').textContent=money;document.getElementById('level').textContent=1+Math.floor(money/250);toast('وصلتي الزبون! ربحت الفلوس 💵')}setMission()}
- const desired=new THREE.Vector3(car.position.x,camMode?3.0:6.2,car.position.z).add(new THREE.Vector3(Math.sin(angle)*(camMode?1.8:-10),0,Math.cos(angle)*(camMode?1.8:-10)));
+ const desired=new THREE.Vector3(car.position.x,camMode?2.8:7.0,car.position.z).add(new THREE.Vector3(Math.sin(angle)*(camMode?1.5:-12),0,Math.cos(angle)*(camMode?1.5:-12)));
  camera.position.lerp(desired,1-Math.pow(.001,dt));const look=new THREE.Vector3(car.position.x,camMode?2.1:1.2,car.position.z).add(new THREE.Vector3(Math.sin(angle)*8,0,Math.cos(angle)*8));camera.lookAt(look);
  document.getElementById('speedNum').textContent=Math.round(Math.abs(speed)*3.1);document.getElementById('gear').textContent=speed>1?'D':speed< -1?'R':'N';drawMap()}
 let last=performance.now();function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}camera.position.set(0,6,-10);camera.lookAt(0,1,8);requestAnimationFrame(loop);
